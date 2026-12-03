@@ -42,6 +42,7 @@ TARGETS = {
     "a4ul58": "运动皮层 A4ul", "a9d16": "前额叶 A9/46d", "a24rv178": "内侧皮层 A24rv", "opc204": "OPC",
 }
 EXPERIMENTS = {
+    "01": "历史结果审计", "02": "共同实验协议",
     "03": "原生基线", "04": "定位与皮层热点", "05": "覆盖与外溢约束", "06": "体积加权 ROC", "07": "平滑阈值",
     "08": "低场尾部", "09": "邻近壳层", "10": "跨阈值覆盖", "11": "双侧选择性", "12": "热点重叠",
     "13": "解剖分流", "14": "电流配比", "15": "多起点", "16": "互供初值", "17": "包络方向",
@@ -580,7 +581,7 @@ function metric(parent,label,value,suffix,scale=1){
   const slot=add(parent,'span',label+' ','metric');
   add(slot,'b',(value*scale).toFixed(2)+suffix);
 }
-function relative(path){return '../../'+path.split('/').map(encodeURIComponent).join('/');}
+function relative(path){return 'evidence/'+path.split('/').map(encodeURIComponent).join('/');}
 function display(){
   function selected(row){
     return (subject.value==='all'||row.subject===subject.value)&&(target.value==='all'||row.target===target.value);
@@ -647,7 +648,7 @@ q('snapshot').textContent='快照 '+data.snapshot+' · '+data.entries.length+' �
 def publish(catalog: Catalog) -> None:
     """核验图像和结果表后发布本地浏览页与清单。"""
     for entry in catalog.entries:
-        if not (OUT / entry["figure"]).is_file() or not (ROOT / entry["table"]).is_file():
+        if not (OUT / entry["figure"]).is_file() or not (OUT / "evidence" / entry["table"]).is_file():
             raise FileNotFoundError(entry)
     data = dict(entries=catalog.entries, targets=TARGETS, experiments=EXPERIMENTS,
                 notes=catalog.notes, count=len(catalog.panels), snapshot=datetime.now().astimezone().isoformat(timespec="minutes"))
@@ -685,8 +686,8 @@ def main() -> None:
                                                                                ("22", "sub1", "stn295")}}
     render(catalog, chosen)
     if not args.sample:
-        publish(catalog)
         publish_targeted(catalog.entries, ROOT, OUT, TARGETS, EXPERIMENTS, ARMS)
+        publish(catalog)
 
 
 if __name__ == "__main__":
